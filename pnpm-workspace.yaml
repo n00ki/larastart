@@ -4,3 +4,5 @@ allowBuilds:
 overrides:
   # MailDev 3 still requires vulnerable Nodemailer 9.
   '@maildev/smtp>nodemailer': ^10.6.0
+  # MailDev's Socket.IO client still resolves ws 8.21.
+  'engine.io-client>ws': ^8.23.0
