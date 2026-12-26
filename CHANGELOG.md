@@ -5,6 +5,19 @@ Headlines: Added, Changed, Deprecated, Removed, Fixed, Security
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.2] - 2026-12-26
+
+### Changed
+
+- Updated dependencies
+- Replaced deprecated Svelte `{@const}` tags with reactive declarations
+- Switched to Rector's bundled Laravel rules and removed `driftingly/rector-laravel`
+
+### Fixed
+
+- Pinned Playwright to 1.65.2 to keep Pest browser tests working
+- Disabled parallel processing in Rector to prevent worker crashes on a cold cache
+
 ## [2.4.1] - 2026-12-08
 
 ### Changed
