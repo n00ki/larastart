@@ -20,7 +20,7 @@
   <Sidebar.GroupLabel>Platform</Sidebar.GroupLabel>
   <Sidebar.Menu>
     {#each items as item (item.title)}
-      {@const isActive = currentUrl.startsWithCurrentUrl(item.href)}
+      {const isActive = $derived(currentUrl.startsWithCurrentUrl(item.href))}
       <Sidebar.MenuItem>
         <Sidebar.MenuButton {isActive} tooltipContent={item.title}>
           {#snippet child({ props })}

@@ -15,7 +15,7 @@
 <Breadcrumb.Root>
   <Breadcrumb.List>
     {#each breadcrumbs as item, index (item.href)}
-      {@const isLast = index === breadcrumbs.length - 1}
+      {const isLast = $derived(index === breadcrumbs.length - 1)}
       <Breadcrumb.Item>
         {#if isLast}
           <Breadcrumb.Page>{item.title}</Breadcrumb.Page>

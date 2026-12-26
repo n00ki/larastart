@@ -108,7 +108,7 @@
       <NavigationMenu.Root class="flex h-full items-stretch">
         <NavigationMenu.List class="flex h-full items-stretch space-x-2">
           {#each mainNavItems as item, index (index)}
-            {@const isActive = currentUrl.isCurrentUrl(item.href)}
+            {const isActive = $derived(currentUrl.isCurrentUrl(item.href))}
             <NavigationMenu.Item class="relative flex h-full items-center">
               <Link
                 href={item.href}

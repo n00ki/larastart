@@ -70,8 +70,9 @@
             {...props}
           >
             {#key nextMode.value}
-              {@const { transition, props: transitionProps } =
-                transitionByMode[nextMode.value]}
+              {const { transition, props: transitionProps } = $derived(
+                transitionByMode[nextMode.value],
+              )}
               <span in:transition={transitionProps}>
                 <Icon name={nextMode.icon} />
               </span>
