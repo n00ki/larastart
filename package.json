@@ -3,14 +3,15 @@
   "private": true,
   "scripts": {
     "build": "vite build && vite build --ssr",
+    "build:client": "vite build",
     "build:ssr": "pnpm run build",
     "dev": "vite",
     "format": "prettier --write resources/",
     "format:check": "prettier --check resources/",
     "check": "svelte-check resources/ --tsconfig ./tsconfig.json --config ./svelte.config.js",
     "check:watch": "svelte-check resources/ --tsconfig ./tsconfig.json --config ./svelte.config.js --watch",
-    "lint": "eslint . && svelte-check resources/ --tsconfig ./tsconfig.json --config ./svelte.config.js",
-    "fix": "prettier --write . && eslint . --fix",
+    "lint": "eslint . --cache --concurrency auto && pnpm run check",
+    "fix": "prettier --write . && eslint . --fix --cache --concurrency auto",
     "postinstall": "npx simple-git-hooks"
   },
   "optionalDependencies": {
