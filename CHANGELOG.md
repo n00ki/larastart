@@ -5,6 +5,25 @@ Headlines: Added, Changed, Deprecated, Removed, Fixed, Security
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.3] - 2026-12-27
+
+### Added
+
+- `pnpm run build:client` script for client-only Vite builds
+- `tests/Helpers.php` for auto-loaded Pest test helpers
+
+### Changed
+
+- Split CI into four parallel jobs (`PHP Quality`, `Frontend`, `Tests`, and `Browser Tests`)
+- Switched CI coverage from Xdebug to PCOV and rotated PHPStan and Rector cache keys per run
+- Enabled ESLint caching and `--concurrency auto`, and moved `ignores` to a global block so vendored `resources/js/components/ui/**` files are no longer linted (still type-checked by `svelte-check`)
+- Switched Pest to `LazilyRefreshDatabase`, stubbed Vite in Unit and Feature tests, and excluded Browser tests from coverage in `composer test:all`
+- Split two-factor browser tests across three files for faster parallel runs
+
+### Fixed
+
+- Ignored non-PHP files in the test-suffix architecture check so leftover browser screenshots do not fail unit runs
+
 ## [2.4.2] - 2026-12-26
 
 ### Changed
