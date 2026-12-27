@@ -154,7 +154,7 @@ tests/
 ## Testing
 
 ```bash
-# Run all tests
+# Run all quality checks and tests
 composer test
 
 # Run specific test suites
@@ -163,7 +163,7 @@ composer test:feature       # Feature tests only
 composer test:browser       # Browser tests only
 composer test:types         # PHPStan static analysis
 composer test:type-coverage # 100% type coverage verification
-composer test:all           # All tests with coverage
+composer test:all           # All tests, with Unit and Feature coverage
 composer test:tia           # Tests affected by local changes
 ```
 

@@ -99,7 +99,10 @@
     "test:unit": "pest --parallel --testsuite Unit",
     "test:feature": "pest --parallel --testsuite Feature",
     "test:browser": "pest --parallel --testsuite Browser",
-    "test:all": "pest --parallel --coverage --min=100",
+    "test:all": [
+      "pest --parallel --coverage --min=100 --exclude-testsuite Browser",
+      "@test:browser"
+    ],
     "test:tia": "pest --parallel --tia",
     "test": [
       "@php artisan config:clear --ansi",
