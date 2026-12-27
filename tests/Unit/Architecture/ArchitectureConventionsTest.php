@@ -129,7 +129,7 @@ test('controllers use form requests instead of inline validation', function () {
 test('test files use test suffix', function () {
     $filesWithoutTestSuffix = collect(File::allFiles(base_path('tests')))
         ->filter(fn (SplFileInfo $file): bool => $file->getExtension() === 'php')
-        ->reject(fn (SplFileInfo $file): bool => in_array($file->getFilename(), ['Pest.php', 'TestCase.php'], true))
+        ->reject(fn (SplFileInfo $file): bool => in_array($file->getFilename(), ['Helpers.php', 'Pest.php', 'TestCase.php'], true))
         ->reject(fn (SplFileInfo $file): bool => Str::endsWith($file->getFilename(), 'Test.php'))
         ->map(fn (SplFileInfo $file): string => $file->getRelativePathname())
         ->values()
