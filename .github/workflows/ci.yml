@@ -13,14 +13,11 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  PNPM_VERSION: 11
-
 jobs:
-  quality-and-tests:
-    name: Code Quality & Tests
+  php-quality:
+    name: PHP Quality
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
 
     steps:
       - name: Checkout
@@ -33,7 +30,7 @@ jobs:
         with:
           php-version: 8.5
           tools: composer:v2
-          coverage: xdebug
+          coverage: none
 
       - name: Cache Composer Dependencies
         uses: actions/cache@v6
@@ -43,13 +40,149 @@ jobs:
           restore-keys: ${{ runner.os }}-composer-
 
       - name: Install Composer Dependencies
-        run: composer install --no-interaction --prefer-dist --optimize-autoloader --no-progress
+        run: composer install --no-interaction --no-progress
+
+      - name: Cache PHPStan & Rector
+        uses: actions/cache@v6
+        with:
+          path: |
+            /tmp/phpstan
+            /tmp/rector
+          key: ${{ runner.os }}-php-quality-${{ hashFiles('composer.lock') }}-${{ github.run_id }}
+          restore-keys: ${{ runner.os }}-php-quality-${{ hashFiles('composer.lock') }}-
+
+      - name: Format Check
+        run: vendor/bin/pint --parallel --test
+
+      - name: Rector
+        run: vendor/bin/rector --dry-run
+
+      - name: Type Coverage
+        run: composer test:type-coverage
+
+      - name: Static Analysis
+        run: composer test:types
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Wayfinder generates typed routes via Artisan.
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.5
+          tools: composer:v2
+          coverage: none
+
+      - name: Cache Composer Dependencies
+        uses: actions/cache@v6
+        with:
+          path: vendor
+          key: ${{ runner.os }}-composer-${{ hashFiles('composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+
+      - name: Install Composer Dependencies
+        run: composer install --no-interaction --no-progress
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
         with:
-          version: ${{ env.PNPM_VERSION }}
-          cache: true
+          version: 11
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: pnpm
+
+      - name: Install pnpm Dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts --config.strict-dep-builds=false
+
+      - name: Build Assets
+        run: pnpm run build
+
+      - name: Format Check
+        run: pnpm run format:check
+
+      - name: Lint & Type Check
+        run: pnpm run lint
+
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.5
+          tools: composer:v2
+          coverage: pcov
+
+      - name: Cache Composer Dependencies
+        uses: actions/cache@v6
+        with:
+          path: vendor
+          key: ${{ runner.os }}-composer-${{ hashFiles('composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+
+      - name: Install Composer Dependencies
+        run: composer install --no-interaction --no-progress
+
+      - name: Prepare Environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Application Tests
+        run: vendor/bin/pest --ci --parallel --coverage --min=100 --exclude-testsuite Browser
+
+  browser-tests:
+    name: Browser Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.5
+          tools: composer:v2
+          coverage: none
+
+      - name: Cache Composer Dependencies
+        uses: actions/cache@v6
+        with:
+          path: vendor
+          key: ${{ runner.os }}-composer-${{ hashFiles('composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+
+      - name: Install Composer Dependencies
+        run: composer install --no-interaction --no-progress
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 11
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -61,65 +194,31 @@ jobs:
         run: pnpm install --frozen-lockfile --ignore-scripts --config.strict-dep-builds=false
 
       - name: Get Playwright Version
-        id: playwright-version
-        run: |
-          VERSION=$(node -p "require('./node_modules/playwright/package.json').version")
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+        id: playwright
+        run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Chromium headless shell
+      - name: Cache Chromium Headless Shell
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-chromium-shell-${{ steps.playwright-version.outputs.version }}
+          key: ${{ runner.os }}-chromium-shell-${{ steps.playwright.outputs.version }}
 
-      - name: Install Chromium headless shell and system dependencies
+      - name: Install Chromium Headless Shell
         run: pnpm exec playwright install --with-deps chromium --only-shell
 
-      - name: Build Assets
-        run: pnpm run build
+      - name: Build Client Assets
+        run: pnpm run build:client
 
-      - name: Copy Environment File
-        run: cp .env.example .env
-
-      - name: Generate Application Key
-        run: php artisan key:generate
-
-      - name: Prepare Cache Directories
+      - name: Prepare Environment
         run: |
-          mkdir -p /tmp/rector
-          mkdir -p /tmp/phpstan
-
-      - name: Rector Cache
-        uses: actions/cache@v6
-        with:
-          path: /tmp/rector
-          key: ${{ runner.os }}-rector-${{ hashFiles('composer.lock') }}
-          restore-keys: ${{ runner.os }}-rector-
-
-      - name: PHPStan Cache
-        uses: actions/cache@v6
-        with:
-          path: /tmp/phpstan
-          key: ${{ runner.os }}-phpstan-${{ hashFiles('composer.lock') }}
-          restore-keys: ${{ runner.os }}-phpstan-
-
-      - name: Format & Lint
-        run: composer lint
-
-      - name: Type Coverage
-        run: composer test:type-coverage
-
-      - name: Static Analysis
-        run: composer test:types
-
-      - name: Application Tests
-        run: vendor/bin/pest --ci --parallel --coverage --min=100 --exclude-testsuite Browser
+          cp .env.example .env
+          php artisan key:generate
 
       - name: Browser Tests
         timeout-minutes: 5
-        run: XDEBUG_MODE=off vendor/bin/pest --ci --parallel --testsuite Browser
+        run: vendor/bin/pest --ci --parallel --testsuite Browser
 
-      - name: Store Artifacts
+      - name: Upload Screenshots
         if: failure()
         uses: actions/upload-artifact@v7
         with:
